@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-yellow: #FFC20E;
+  --color-brand-navy: #071A2E;
+  --color-brand-cream: #F2D6AA;
+  --color-brand-black: #151515;
+  --color-brand-white: #FFFFFF;
+
+  --font-display: var(--font-syne), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #071A2E;
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: #071A2E;
+    color: #FFFFFF;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #FFC20E;
+    color: #151515;
+  }
+}
+
+/* Subtle architectural grid background utility */
+.bg-architectural-grid {
+  background-image:
+    linear-gradient(to right, rgba(242, 214, 170, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 214, 170, 0.05) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.bg-architectural-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(7, 26, 46, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(7, 26, 46, 0.06) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #071A2E;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(242, 214, 170, 0.25);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #FFC20E;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
