@@ -190,8 +190,8 @@ export default function Navbar() {
           aria-label="Primary Navigation"
           className={`hidden items-center gap-0.5 rounded-full border px-3 py-1.5 transition-all duration-300 lg:flex ${
             scrolled
-              ? "border-white/80 bg-brand-white/80 shadow-[0_8px_30px_-10px_rgba(11,40,69,0.16)] backdrop-blur-xl"
-              : "border-brand-navy/10 bg-brand-white/40 backdrop-blur-sm"
+              ? "border-white/80 bg-brand-white/85 shadow-[0_8px_30px_-10px_rgba(11,40,69,0.18)] backdrop-blur-xl"
+              : "border-white/20 bg-white/10 backdrop-blur-md"
           }`}
         >
           {NAV_LINKS.map((link) => {
@@ -210,15 +210,23 @@ export default function Navbar() {
                     aria-haspopup="menu"
                     onClick={() => setServicesOpen((prev) => !prev)}
                     className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-sans text-xs font-normal tracking-wide transition-colors duration-200 focus:outline-none ${
-                      servicesOpen
-                        ? "bg-brand-navy/5 text-brand-navy"
-                        : "text-brand-navy/85 hover:bg-brand-navy/[0.04] hover:text-brand-navy"
+                      scrolled
+                        ? servicesOpen
+                          ? "bg-brand-navy/5 text-brand-navy"
+                          : "text-brand-navy/85 hover:bg-brand-navy/[0.04] hover:text-brand-navy"
+                        : servicesOpen
+                          ? "bg-white/15 text-white"
+                          : "text-white/90 hover:bg-white/10 hover:text-white"
                     }`}
                   >
                     <span>{link.label}</span>
                     <ChevronDown
                       className={`h-3 w-3 transition-transform duration-200 ${
-                        servicesOpen ? "rotate-180 text-brand-yellow" : "text-brand-navy/55"
+                        servicesOpen
+                          ? "rotate-180 text-brand-yellow"
+                          : scrolled
+                            ? "text-brand-navy/55"
+                            : "text-white/70"
                       }`}
                     />
                   </button>
@@ -275,7 +283,11 @@ export default function Navbar() {
                 key={link.label}
                 href={link.href}
                 onClick={(e) => handleLinkClick(e, link.ready)}
-                className="rounded-full px-3.5 py-1.5 font-sans text-xs font-normal tracking-wide text-brand-navy/85 transition-colors duration-200 hover:bg-brand-navy/[0.04] hover:text-brand-navy"
+                className={`rounded-full px-3.5 py-1.5 font-sans text-xs font-normal tracking-wide transition-colors duration-200 ${
+                  scrolled
+                    ? "text-brand-navy/85 hover:bg-brand-navy/[0.04] hover:text-brand-navy"
+                    : "text-white/90 hover:bg-white/10 hover:text-white"
+                }`}
               >
                 {link.label}
               </a>
@@ -289,7 +301,9 @@ export default function Navbar() {
             type="button"
             aria-label="Account"
             title="Account"
-            className="inline-flex items-center justify-center p-2 text-brand-navy transition-colors duration-200 hover:text-brand-yellow focus:outline-none"
+            className={`inline-flex items-center justify-center p-2 transition-colors duration-200 hover:text-brand-yellow focus:outline-none ${
+              scrolled ? "text-brand-navy" : "text-white"
+            }`}
           >
             <UserRound className="h-[18px] w-[18px]" strokeWidth={1.65} />
           </button>
@@ -298,7 +312,9 @@ export default function Navbar() {
             type="button"
             aria-label="Cart"
             title="Cart"
-            className="inline-flex items-center justify-center p-2 text-brand-navy transition-colors duration-200 hover:text-brand-yellow focus:outline-none"
+            className={`inline-flex items-center justify-center p-2 transition-colors duration-200 hover:text-brand-yellow focus:outline-none ${
+              scrolled ? "text-brand-navy" : "text-white"
+            }`}
           >
             <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.65} />
           </button>
@@ -306,7 +322,9 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex items-center justify-center p-2 text-brand-navy transition-colors duration-200 hover:text-brand-yellow focus:outline-none lg:hidden"
+            className={`inline-flex items-center justify-center p-2 transition-colors duration-200 hover:text-brand-yellow focus:outline-none lg:hidden ${
+              scrolled ? "text-brand-navy" : "text-white"
+            }`}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileOpen}
           >
