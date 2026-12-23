@@ -8,6 +8,8 @@ interface RevealProps {
   className?: string;
   delay?: number;
   y?: number;
+  x?: number;
+  scale?: number;
   duration?: number;
 }
 
@@ -15,7 +17,9 @@ export default function Reveal({
   children,
   className = "",
   delay = 0,
-  y = 28,
+  y = 22,
+  x = 0,
+  scale = 1,
   duration = 0.85,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -29,6 +33,8 @@ export default function Reveal({
     const ctx = gsap.context(() => {
       gsap.from(element, {
         y,
+        x,
+        scale,
         opacity: 0,
         duration,
         delay,
@@ -43,7 +49,7 @@ export default function Reveal({
     }, element);
 
     return () => ctx.revert();
-  }, [delay, y, duration]);
+  }, [delay, y, x, scale, duration]);
 
   return (
     <div ref={ref} className={className}>

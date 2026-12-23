@@ -7,15 +7,15 @@
   --color-brand-black: #151515;
   --color-brand-white: #FFFFFF;
 
-  --font-display: var(--font-syne), system-ui, sans-serif;
+  --font-display: var(--font-jakarta), system-ui, sans-serif;
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
 @layer base {
   html {
-    background-color: #071A2E;
-    color: #FFFFFF;
+    background-color: #FFFFFF;
+    color: #071A2E;
     font-family: var(--font-sans);
     scroll-behavior: auto;
     -webkit-font-smoothing: antialiased;
@@ -23,29 +23,29 @@
   }
 
   body {
-    background-color: #071A2E;
-    color: #FFFFFF;
+    background-color: #FFFFFF;
+    color: #071A2E;
     overflow-x: hidden;
   }
 
   ::selection {
     background-color: #FFC20E;
-    color: #151515;
+    color: #071A2E;
   }
 }
 
-/* Subtle architectural grid background utility */
+/* Subtle architectural grid background utility for light surfaces */
 .bg-architectural-grid {
   background-image:
-    linear-gradient(to right, rgba(242, 214, 170, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(242, 214, 170, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(7, 26, 46, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(7, 26, 46, 0.045) 1px, transparent 1px);
   background-size: 72px 72px;
 }
 
 .bg-architectural-grid-dark {
   background-image:
-    linear-gradient(to right, rgba(7, 26, 46, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(7, 26, 46, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
   background-size: 72px 72px;
 }
 
@@ -55,11 +55,11 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #071A2E;
+  background: #FFFFFF;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(242, 214, 170, 0.25);
+  background: rgba(7, 26, 46, 0.25);
   border-radius: 4px;
 }
 

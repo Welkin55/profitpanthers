@@ -1,18 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Syne, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import SmoothScroll from "@/components/animations/SmoothScroll";
 import "./globals.css";
 
-const syne = Syne({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-syne",
-  display: "swap",
-});
-
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500"],
   variable: "--font-jakarta",
   display: "swap",
 });
@@ -48,7 +41,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#071A2E",
+  themeColor: "#FFFFFF",
   width: "device-width",
   initialScale: 1,
 };
@@ -61,9 +54,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${syne.variable} ${jakarta.variable} ${jetbrains.variable}`}
+      className={`${jakarta.variable} ${jetbrains.variable}`}
     >
-      <body className="bg-brand-navy text-brand-white antialiased selection:bg-brand-yellow selection:text-brand-black">
+      <body className="bg-brand-white text-brand-navy antialiased selection:bg-brand-yellow selection:text-brand-navy">
         <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>
