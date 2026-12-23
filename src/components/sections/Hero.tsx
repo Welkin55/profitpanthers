@@ -3,16 +3,9 @@
 import { useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { ensureGsapRegistered, gsap, prefersReducedMotion } from "@/lib/gsap";
 import { useCanRender3D } from "@/hooks/useReducedMotion";
-
-const CAPABILITY_STATEMENTS = [
-  "Strategy that drives growth.",
-  "Marketing built around performance.",
-  "Social experiences that build brands.",
-  "Shopify experiences designed to convert.",
-];
 
 const HeroLogo3D = dynamic(() => import("@/components/three/HeroLogo3D"), {
   ssr: false,
@@ -25,12 +18,12 @@ function HeroLogoFallback() {
       className="flex h-full w-full items-center justify-center p-8"
       aria-label="Profit Panthers Emblem"
     >
-      <div className="relative aspect-square w-60 sm:w-72">
+      <div className="relative aspect-square w-56 sm:w-64">
         <Image
           src="/images/logo.png"
           alt="Profit Panthers Logo"
           fill
-          sizes="(max-width: 640px) 240px, 288px"
+          sizes="(max-width: 640px) 224px, 256px"
           className="object-contain"
           priority
         />
@@ -50,51 +43,36 @@ export default function Hero() {
     ensureGsapRegistered();
 
     const ctx = gsap.context(() => {
-      // Initial staggered hero text & visual entrance
       const introTl = gsap.timeline({ defaults: { ease: "power3.out" } });
 
       introTl
-        .from(".hero-reveal", {
-          y: 20,
+        .from(".hero-bg-visual", {
+          scale: 1.04,
           opacity: 0,
-          duration: 0.75,
-          stagger: 0.09,
+          duration: 1.1,
           clearProps: "transform",
         })
         .from(
-          ".hero-visual-entrance",
+          ".hero-reveal",
           {
-            scale: 0.95,
+            y: 20,
             opacity: 0,
-            duration: 0.9,
+            duration: 0.75,
+            stagger: 0.1,
             clearProps: "transform",
           },
-          "-=0.5"
+          "-=0.8"
+        )
+        .from(
+          ".hero-visual-entrance",
+          {
+            scale: 0.96,
+            opacity: 0,
+            duration: 0.85,
+            clearProps: "transform",
+          },
+          "-=0.55"
         );
-
-      // Sequential capability statements cycle
-      const statements = gsap.utils.toArray<HTMLElement>(".hero-statement");
-      if (statements.length > 0) {
-        gsap.set(statements, { opacity: 0, y: 12 });
-        const cycleTl = gsap.timeline({ repeat: -1, delay: 0.6 });
-
-        statements.forEach((el) => {
-          cycleTl
-            .to(el, {
-              opacity: 1,
-              y: 0,
-              duration: 0.55,
-              ease: "power2.out",
-            })
-            .to(el, {
-              opacity: 0,
-              y: -10,
-              duration: 0.45,
-              delay: 2.2,
-              ease: "power2.in",
-            });
-        });
-      }
     }, section);
 
     return () => ctx.revert();
@@ -104,10 +82,27 @@ export default function Hero() {
     <section
       id="home"
       ref={sectionRef}
-      className="relative flex min-h-screen items-center bg-brand-white pt-24 pb-16 sm:pt-28 sm:pb-20"
+      className="relative flex min-h-screen items-center overflow-hidden bg-brand-white pt-24 pb-16 sm:pt-28 sm:pb-20"
     >
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-12">
-        {/* LEFT SIDE: Restrained Editorial Copy */}
+      {/* Subtle Background Visual Composition from public/images/ */}
+      <div
+        className="hero-bg-visual pointer-events-none absolute inset-0 overflow-hidden"
+        aria-hidden="true"
+      >
+        <div className="absolute -right-24 top-1/2 h-[540px] w-[540px] -translate-y-1/2 opacity-[0.035] sm:h-[680px] sm:w-[680px]">
+          <Image
+            src="/images/hero-bg.jpeg"
+            alt=""
+            fill
+            sizes="680px"
+            className="object-contain"
+            priority
+          />
+        </div>
+      </div>
+
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-12">
+
         <div className="lg:col-span-6">
           <div className="hero-reveal inline-flex items-center gap-2.5 border-b border-brand-navy/15 pb-2">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-yellow" />
@@ -125,49 +120,19 @@ export default function Hero() {
             development to help businesses grow with purpose.
           </p>
 
-          {/* Animated Capability Statements */}
-          <div
-            className="hero-reveal relative mt-7 h-8 overflow-hidden border-l-2 border-brand-yellow pl-4"
-            aria-live="polite"
-          >
-            {CAPABILITY_STATEMENTS.map((statement, index) => (
-              <p
-                key={statement}
-                className={`hero-statement absolute inset-y-0 left-4 flex items-center font-sans text-xs font-medium tracking-wide text-brand-navy sm:text-[13px] ${
-                  index === 0 ? "opacity-100" : "opacity-0"
-                }`}
-              >
-                {statement}
-              </p>
-            ))}
-          </div>
-
-          {/* Primary & Secondary Actions */}
-          <div className="hero-reveal mt-10 flex flex-wrap items-center gap-4">
+          <div className="hero-reveal mt-9">
             <a
               href="mailto:Marketing@profitpanthers.com?subject=Project%20Inquiry%20%E2%80%94%20Profit%20Panthers"
-              className="group inline-flex items-center gap-2.5 rounded-sm bg-brand-navy px-6 py-3 font-sans text-xs font-normal tracking-wide text-brand-white transition-all duration-200 hover:bg-brand-yellow hover:text-brand-navy"
+              className="group inline-flex items-center gap-2.5 rounded-sm bg-brand-navy px-6 py-3 font-sans text-xs font-normal tracking-[0.12em] text-brand-white uppercase transition-all duration-200 hover:bg-brand-yellow hover:text-brand-navy"
             >
-              <span>Let&apos;s Talk</span>
+              <span>LET&apos;S TALK</span>
               <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
-
-            <a
-              href="#footer"
-              className="group inline-flex items-center gap-2 border border-brand-navy/20 bg-brand-white px-5 py-3 font-sans text-xs font-normal tracking-wide text-brand-navy transition-all duration-200 hover:border-brand-navy"
-            >
-              <span>Explore</span>
-              <ArrowDown className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-y-0.5" />
             </a>
           </div>
         </div>
 
-        {/* RIGHT SIDE: Interactive Cutout 3D Brand Logo */}
-        <div className="hero-visual-entrance relative h-[340px] w-full sm:h-[430px] lg:col-span-6 lg:h-[520px]">
+        <div className="hero-visual-entrance relative h-70 w-full sm:h-85 lg:col-span-6 lg:h-102.5">
           {canRender3D ? <HeroLogo3D /> : <HeroLogoFallback />}
-          <p className="pointer-events-none mt-1 text-center font-sans text-[11px] font-normal tracking-wide text-brand-body/65">
-            Drag to rotate
-          </p>
         </div>
       </div>
     </section>

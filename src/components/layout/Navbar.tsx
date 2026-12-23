@@ -6,7 +6,7 @@ import {
   ChevronDown,
   Menu,
   ShoppingBag,
-  User,
+  UserRound,
   X,
 } from "lucide-react";
 import { ensureGsapRegistered, gsap, prefersReducedMotion } from "@/lib/gsap";
@@ -22,7 +22,8 @@ const NAV_LINKS = [
   { label: "Home", href: "#home", ready: true },
   { label: "About", href: "#about", ready: false },
   { label: "Services", href: "#services", ready: false, hasDropdown: true },
-  { label: "Contact", href: "#footer", ready: true },
+  { label: "Graphic Portfolio", href: "#graphic-portfolio", ready: false },
+  { label: "Contact Us", href: "#footer", ready: true },
 ];
 
 export default function Navbar() {
@@ -34,6 +35,7 @@ export default function Navbar() {
   const headerRef = useRef<HTMLElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const dropdownMenuRef = useRef<HTMLDivElement>(null);
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -85,7 +87,30 @@ export default function Navbar() {
     return () => ctx.revert();
   }, [mobileOpen]);
 
-  // Close desktop dropdown on Escape or outside click
+  // GSAP dropdown entrance
+  useEffect(() => {
+    const menu = dropdownMenuRef.current;
+    if (!menu || !servicesOpen || prefersReducedMotion()) return;
+
+    ensureGsapRegistered();
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        menu,
+        { opacity: 0, y: -6, scale: 0.98 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.24,
+          ease: "power3.out",
+          clearProps: "transform",
+        }
+      );
+    }, menu);
+
+    return () => ctx.revert();
+  }, [servicesOpen]);
+
   useEffect(() => {
     if (!servicesOpen) return;
 
@@ -124,7 +149,7 @@ export default function Navbar() {
     if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
     closeTimeoutRef.current = setTimeout(() => {
       setServicesOpen(false);
-    }, 140);
+    }, 150);
   };
 
   const handleLinkClick = (
@@ -141,41 +166,32 @@ export default function Navbar() {
   return (
     <header
       ref={headerRef}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "border-b border-brand-navy/10 bg-brand-white/80 py-2.5 shadow-[0_6px_28px_-14px_rgba(11,40,69,0.14)] backdrop-blur-md"
-          : "border-b border-transparent bg-transparent py-4"
-      }`}
+      className="fixed top-0 left-0 right-0 z-50 bg-transparent py-3"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-12">
-        {/* LEFT: Compact Profit Panthers Logo */}
+        {/* LEFT: Transparent Navbar Logo using /images/logot.png */}
         <a
           href="#home"
-          className="group flex items-center gap-2.5 focus:outline-none"
+          className="group inline-flex items-center focus:outline-none"
           aria-label="Profit Panthers Home"
         >
-          <div className="relative h-8 w-8 shrink-0 overflow-hidden rounded-sm border border-brand-navy/10 bg-[#E6D5B8] p-0.5 transition-transform duration-300 group-hover:scale-105">
-            <Image
-              src="/images/logo.png"
-              alt="Profit Panthers Logo"
-              fill
-              sizes="32px"
-              className="object-contain"
-              priority
-            />
-          </div>
-          <span className="font-sans text-[11px] font-medium tracking-[0.18em] text-brand-navy uppercase">
-            Profit Panthers
-          </span>
+          <Image
+            src="/images/logot.png"
+            alt="Profit Panthers"
+            width={64}
+            height={64}
+            className="h-12 w-12 object-contain transition-transform duration-300 group-hover:scale-105 sm:h-14 sm:w-14"
+            priority
+          />
         </a>
 
-        {/* CENTER: Floating Curved Pill-Shaped Navigation Container */}
+        {/* CENTER: Floating Curved Glassmorphic Pill (ONLY this container has glass effect) */}
         <nav
           aria-label="Primary Navigation"
-          className={`hidden items-center gap-1 rounded-full border px-2 py-1.5 transition-all duration-300 lg:flex ${
+          className={`hidden items-center gap-0.5 rounded-full border px-3 py-1.5 transition-all duration-300 lg:flex ${
             scrolled
-              ? "border-brand-navy/10 bg-brand-white/75 backdrop-blur-md"
-              : "border-brand-navy/10 bg-brand-white/55 backdrop-blur-sm"
+              ? "border-white/80 bg-brand-white/80 shadow-[0_8px_30px_-10px_rgba(11,40,69,0.16)] backdrop-blur-xl"
+              : "border-brand-navy/10 bg-brand-white/40 backdrop-blur-sm"
           }`}
         >
           {NAV_LINKS.map((link) => {
@@ -193,10 +209,10 @@ export default function Navbar() {
                     aria-expanded={servicesOpen}
                     aria-haspopup="menu"
                     onClick={() => setServicesOpen((prev) => !prev)}
-                    className={`inline-flex items-center gap-1 rounded-full px-4 py-1.5 font-sans text-xs font-normal tracking-wide transition-colors duration-200 focus:outline-none ${
+                    className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-sans text-xs font-normal tracking-wide transition-colors duration-200 focus:outline-none ${
                       servicesOpen
                         ? "bg-brand-navy/5 text-brand-navy"
-                        : "text-brand-navy/80 hover:bg-brand-navy/[0.04] hover:text-brand-navy"
+                        : "text-brand-navy/85 hover:bg-brand-navy/[0.04] hover:text-brand-navy"
                     }`}
                   >
                     <span>{link.label}</span>
@@ -207,7 +223,6 @@ export default function Navbar() {
                     />
                   </button>
 
-                  {/* Invisible hover bridge so cursor moves smoothly into dropdown */}
                   {servicesOpen && (
                     <div
                       className="absolute top-full left-0 right-0 h-3"
@@ -217,14 +232,18 @@ export default function Navbar() {
 
                   {/* Floating Services Dropdown */}
                   <div
+                    ref={dropdownMenuRef}
                     role="menu"
-                    aria-label="Services"
-                    className={`absolute top-[calc(100%+10px)] left-1/2 w-60 -translate-x-1/2 rounded-xl border border-brand-navy/10 bg-brand-white p-2 shadow-[0_18px_40px_-14px_rgba(11,40,69,0.16)] transition-all duration-200 ${
+                    aria-label="What We Do"
+                    className={`absolute top-[calc(100%+10px)] left-1/2 w-64 -translate-x-1/2 rounded-xl border border-brand-navy/10 bg-brand-white p-2.5 shadow-[0_18px_40px_-14px_rgba(11,40,69,0.16)] ${
                       servicesOpen
-                        ? "pointer-events-auto translate-y-0 opacity-100"
-                        : "pointer-events-none -translate-y-1.5 opacity-0"
+                        ? "pointer-events-auto opacity-100"
+                        : "pointer-events-none opacity-0"
                     }`}
                   >
+                    <p className="px-3 pt-1 pb-2 font-sans text-[10px] font-medium tracking-[0.18em] text-brand-navy/55 uppercase">
+                      WHAT WE DO
+                    </p>
                     <ul className="space-y-0.5">
                       {SERVICES_ITEMS.map((service) => (
                         <li key={service.label} role="none">
@@ -236,9 +255,11 @@ export default function Navbar() {
                               e.preventDefault();
                               setServicesOpen(false);
                             }}
-                            className="group flex items-center justify-between rounded-lg px-3.5 py-2.5 font-sans text-xs font-normal text-brand-navy transition-colors duration-150 hover:bg-brand-grey"
+                            className="group flex items-center justify-between rounded-lg px-3 py-2.5 font-sans text-xs font-normal text-brand-navy transition-colors duration-150 hover:bg-brand-grey"
                           >
-                            <span>{service.label}</span>
+                            <span className="transition-colors duration-150 group-hover:text-brand-navy">
+                              {service.label}
+                            </span>
                             <span className="h-1.5 w-1.5 rounded-full bg-brand-yellow opacity-0 transition-opacity duration-150 group-hover:opacity-100" />
                           </a>
                         </li>
@@ -254,7 +275,7 @@ export default function Navbar() {
                 key={link.label}
                 href={link.href}
                 onClick={(e) => handleLinkClick(e, link.ready)}
-                className="rounded-full px-4 py-1.5 font-sans text-xs font-normal tracking-wide text-brand-navy/80 transition-colors duration-200 hover:bg-brand-navy/[0.04] hover:text-brand-navy"
+                className="rounded-full px-3.5 py-1.5 font-sans text-xs font-normal tracking-wide text-brand-navy/85 transition-colors duration-200 hover:bg-brand-navy/[0.04] hover:text-brand-navy"
               >
                 {link.label}
               </a>
@@ -262,34 +283,38 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* RIGHT: Account & Cart Icons + Mobile Toggle */}
-        <div className="flex items-center gap-2">
+        {/* RIGHT: Refined Account & Cart Icons (transparent surrounding area) */}
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             aria-label="Account"
             title="Account"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-brand-navy/10 bg-brand-white/60 text-brand-navy/80 transition-all duration-200 hover:border-brand-navy/25 hover:bg-brand-white hover:text-brand-navy"
+            className="inline-flex items-center justify-center p-2 text-brand-navy transition-colors duration-200 hover:text-brand-yellow focus:outline-none"
           >
-            <User className="h-4 w-4 stroke-[1.6]" />
+            <UserRound className="h-[18px] w-[18px]" strokeWidth={1.65} />
           </button>
 
           <button
             type="button"
             aria-label="Cart"
             title="Cart"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-brand-navy/10 bg-brand-white/60 text-brand-navy/80 transition-all duration-200 hover:border-brand-navy/25 hover:bg-brand-white hover:text-brand-navy"
+            className="inline-flex items-center justify-center p-2 text-brand-navy transition-colors duration-200 hover:text-brand-yellow focus:outline-none"
           >
-            <ShoppingBag className="h-4 w-4 stroke-[1.6]" />
+            <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.65} />
           </button>
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-brand-navy/15 text-brand-navy transition-colors hover:border-brand-navy lg:hidden"
+            className="inline-flex items-center justify-center p-2 text-brand-navy transition-colors duration-200 hover:text-brand-yellow focus:outline-none lg:hidden"
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileOpen}
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {mobileOpen ? (
+              <X className="h-5 w-5" strokeWidth={1.65} />
+            ) : (
+              <Menu className="h-5 w-5" strokeWidth={1.65} />
+            )}
           </button>
         </div>
       </div>
@@ -298,7 +323,7 @@ export default function Navbar() {
       {mobileOpen && (
         <div
           ref={drawerRef}
-          className="fixed inset-x-0 top-[57px] bottom-0 z-40 flex flex-col justify-between overflow-y-auto border-t border-brand-navy/10 bg-brand-white px-6 py-7 lg:hidden"
+          className="fixed inset-x-0 top-[72px] bottom-0 z-40 flex flex-col justify-between overflow-y-auto border-t border-brand-navy/10 bg-brand-white px-6 py-7 lg:hidden"
         >
           <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => {
@@ -323,23 +348,28 @@ export default function Navbar() {
                     </button>
 
                     {mobileServicesOpen && (
-                      <ul className="mt-1 space-y-1 pb-2 pl-3">
-                        {SERVICES_ITEMS.map((service) => (
-                          <li key={service.label}>
-                            <a
-                              href={service.href}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                setMobileOpen(false);
-                              }}
-                              className="flex items-center gap-2.5 py-2 font-sans text-xs font-normal text-brand-body transition-colors hover:text-brand-navy"
-                            >
-                              <span className="h-1.5 w-1.5 rounded-full bg-brand-yellow" />
-                              <span>{service.label}</span>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
+                      <div className="mt-1 pb-2 pl-3">
+                        <p className="pb-1.5 font-sans text-[10px] font-medium tracking-[0.18em] text-brand-navy/50 uppercase">
+                          WHAT WE DO
+                        </p>
+                        <ul className="space-y-1">
+                          {SERVICES_ITEMS.map((service) => (
+                            <li key={service.label}>
+                              <a
+                                href={service.href}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  setMobileOpen(false);
+                                }}
+                                className="flex items-center gap-2.5 py-2 font-sans text-xs font-normal text-brand-body transition-colors hover:text-brand-navy"
+                              >
+                                <span className="h-1.5 w-1.5 rounded-full bg-brand-yellow" />
+                                <span>{service.label}</span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     )}
                   </div>
                 );

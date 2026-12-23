@@ -14,6 +14,14 @@ interface Logo3DAssets {
   geometry: THREE.ExtrudeGeometry;
 }
 
+export interface HeroLogo3DProps {
+  scale?: number;
+  extrudeDepth?: number;
+  rotationSpeed?: number;
+  interactive?: boolean;
+  showShadow?: boolean;
+}
+
 /**
  * Traces outer contours of foreground islands in a binary mask using Moore-Neighbor tracing.
  */
@@ -21,7 +29,6 @@ function extractContoursFromMask(mask: Uint8Array, size: number): THREE.Shape[] 
   const visited = new Uint8Array(size * size);
   const shapes: THREE.Shape[] = [];
 
-  // 8-connected Moore neighborhood clockwise starting from West
   const dx = [-1, -1, 0, 1, 1, 1, 0, -1];
   const dy = [0, -1, -1, -1, 0, 1, 1, 1];
 
@@ -32,11 +39,10 @@ function extractContoursFromMask(mask: Uint8Array, size: number): THREE.Shape[] 
     for (let x = 1; x < size - 1; x++) {
       const idx = y * size + x;
       if (mask[idx] === 1 && visited[idx] === 0 && mask[idx - 1] === 0) {
-        // Trace outer boundary of this component
         const contour: Array<[number, number]> = [];
         let cx = x;
         let cy = y;
-        let backDir = 0; // came from West (empty)
+        let backDir = 0;
         let steps = 0;
         const maxSteps = size * size;
 
@@ -59,7 +65,6 @@ function extractContoursFromMask(mask: Uint8Array, size: number): THREE.Shape[] 
           steps++;
         } while ((cx !== x || cy !== y) && steps < maxSteps);
 
-        // Flood-fill component so we don't re-enter it
         const queue: number[] = [idx];
         visited[idx] = 1;
         let area = 0;
@@ -85,10 +90,8 @@ function extractContoursFromMask(mask: Uint8Array, size: number): THREE.Shape[] 
           }
         }
 
-        // Ignore tiny speckle artifacts
         if (area < 36 || contour.length < 12) continue;
 
-        // Subsample & smooth contour for clean beveled edges
         const sampled: Array<[number, number]> = [];
         const step = contour.length > 80 ? 3 : 2;
         for (let i = 0; i < contour.length; i += step) {
@@ -97,7 +100,6 @@ function extractContoursFromMask(mask: Uint8Array, size: number): THREE.Shape[] 
 
         if (sampled.length < 6) continue;
 
-        // Chaikin smoothing pass
         const smoothed: Array<[number, number]> = [];
         for (let i = 0; i < sampled.length; i++) {
           const p0 = sampled[i];
@@ -122,12 +124,7 @@ function extractContoursFromMask(mask: Uint8Array, size: number): THREE.Shape[] 
   return shapes;
 }
 
-/**
- * Loads /images/logo.png, keys out the uniform cream background,
- * builds a beveled ExtrudeGeometry matching the exact mascot + coin + text silhouette,
- * and maps crisp planar UVs onto both front and back faces.
- */
-function useLogo3DAssets(src: string): Logo3DAssets | null {
+function useLogo3DAssets(src: string, extrudeDepth: number): Logo3DAssets | null {
   const [assets, setAssets] = useState<Logo3DAssets | null>(null);
 
   useEffect(() => {
@@ -139,7 +136,6 @@ function useLogo3DAssets(src: string): Logo3DAssets | null {
     img.onload = () => {
       if (cancelled) return;
 
-      // 1. High-res keyed texture
       const texSize = 1024;
       const texCanvas = document.createElement("canvas");
       texCanvas.width = texSize;
@@ -177,7 +173,6 @@ function useLogo3DAssets(src: string): Logo3DAssets | null {
       texture.anisotropy = 8;
       texture.needsUpdate = true;
 
-      // 2. Downsampled mask for fast, clean contour extraction
       const maskCanvas = document.createElement("canvas");
       maskCanvas.width = MASK_SIZE;
       maskCanvas.height = MASK_SIZE;
@@ -192,7 +187,6 @@ function useLogo3DAssets(src: string): Logo3DAssets | null {
         rawMask[i] = maskImg[i * 4 + 3] > 90 ? 1 : 0;
       }
 
-      // 1-pixel dilation so thin outlines stay solid and watertight
       const dilatedMask = new Uint8Array(MASK_SIZE * MASK_SIZE);
       for (let y = 1; y < MASK_SIZE - 1; y++) {
         for (let x = 1; x < MASK_SIZE - 1; x++) {
@@ -211,11 +205,10 @@ function useLogo3DAssets(src: string): Logo3DAssets | null {
 
       const shapes = extractContoursFromMask(dilatedMask, MASK_SIZE);
 
-      const extrudeDepth = 0.2;
       const geometry = new THREE.ExtrudeGeometry(shapes, {
         depth: extrudeDepth,
         bevelEnabled: true,
-        bevelThickness: 0.028,
+        bevelThickness: Math.min(0.028, extrudeDepth * 0.16),
         bevelSize: 0.02,
         bevelSegments: 3,
         curveSegments: 6,
@@ -223,7 +216,6 @@ function useLogo3DAssets(src: string): Logo3DAssets | null {
 
       geometry.translate(0, 0, -extrudeDepth / 2);
 
-      // Normalize cap UVs to align pixel-for-pixel with /images/logo.png
       const posAttr = geometry.attributes.position;
       const uvAttr = geometry.attributes.uv;
       for (let i = 0; i < posAttr.count; i++) {
@@ -240,7 +232,7 @@ function useLogo3DAssets(src: string): Logo3DAssets | null {
     return () => {
       cancelled = true;
     };
-  }, [src]);
+  }, [src, extrudeDepth]);
 
   useEffect(() => {
     return () => {
@@ -252,9 +244,21 @@ function useLogo3DAssets(src: string): Logo3DAssets | null {
   return assets;
 }
 
-function SilhouetteLogoMesh({ isInteracting }: { isInteracting: boolean }) {
+function SilhouetteLogoMesh({
+  isInteracting,
+  scale,
+  extrudeDepth,
+  rotationSpeed,
+  interactive,
+}: {
+  isInteracting: boolean;
+  scale: number;
+  extrudeDepth: number;
+  rotationSpeed: number;
+  interactive: boolean;
+}) {
   const meshRef = useRef<THREE.Mesh>(null);
-  const assets = useLogo3DAssets("/images/logo.png");
+  const assets = useLogo3DAssets("/images/logo.png", extrudeDepth);
 
   const materials = useMemo(() => {
     if (!assets) return null;
@@ -288,33 +292,41 @@ function SilhouetteLogoMesh({ isInteracting }: { isInteracting: boolean }) {
     if (!meshRef.current) return;
 
     if (!isInteracting) {
-      // Gentle automatic rotation + subtle pointer parallax
-      meshRef.current.rotation.y += delta * 0.28;
-      const targetX = -state.pointer.y * 0.14;
-      meshRef.current.rotation.x = THREE.MathUtils.lerp(
-        meshRef.current.rotation.x,
-        targetX,
-        delta * 2.5
-      );
+      meshRef.current.rotation.y += delta * rotationSpeed;
+      if (interactive) {
+        const targetX = -state.pointer.y * 0.14;
+        meshRef.current.rotation.x = THREE.MathUtils.lerp(
+          meshRef.current.rotation.x,
+          targetX,
+          delta * 2.5
+        );
+      }
     }
   });
 
   if (!assets || !materials) return null;
 
   return (
-    <Float speed={1.5} rotationIntensity={0.08} floatIntensity={0.25}>
+    <Float speed={1.5} rotationIntensity={0.08} floatIntensity={0.2}>
       <mesh
         ref={meshRef}
         geometry={assets.geometry}
         material={materials}
-        castShadow
-        receiveShadow
+        scale={scale}
+        castShadow={interactive}
+        receiveShadow={interactive}
       />
     </Float>
   );
 }
 
-export default function HeroLogo3D() {
+export default function HeroLogo3D({
+  scale = 0.78,
+  extrudeDepth = 0.2,
+  rotationSpeed = 0.28,
+  interactive = true,
+  showShadow = true,
+}: HeroLogo3DProps) {
   const controlsRef = useRef<OrbitControlsImpl>(null);
   const [isInteracting, setIsInteracting] = useState(false);
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -339,12 +351,14 @@ export default function HeroLogo3D() {
 
   return (
     <div
-      className="relative h-full w-full cursor-grab active:cursor-grabbing"
+      className={`relative h-full w-full ${
+        interactive ? "cursor-grab active:cursor-grabbing" : "pointer-events-none"
+      }`}
       aria-label="Interactive 3D Profit Panthers Logo"
     >
       <Canvas
         dpr={[1, 2]}
-        camera={{ position: [0, 0, 5.2], fov: 38 }}
+        camera={{ position: [0, 0, 5.6], fov: 36 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       >
         <ambientLight intensity={1.35} color="#FFFFFF" />
@@ -353,27 +367,37 @@ export default function HeroLogo3D() {
         <directionalLight position={[0, 3, -5]} intensity={0.9} color="#FFFFFF" />
 
         <Suspense fallback={null}>
-          <SilhouetteLogoMesh isInteracting={isInteracting} />
-          <ContactShadows
-            position={[0, -1.95, 0]}
-            opacity={0.22}
-            scale={6.5}
-            blur={2.4}
-            far={3.5}
-            color="#0B2845"
+          <SilhouetteLogoMesh
+            isInteracting={isInteracting}
+            scale={scale}
+            extrudeDepth={extrudeDepth}
+            rotationSpeed={rotationSpeed}
+            interactive={interactive}
           />
+          {showShadow && (
+            <ContactShadows
+              position={[0, -1.65, 0]}
+              opacity={0.2}
+              scale={5.5}
+              blur={2.4}
+              far={3.5}
+              color="#0B2845"
+            />
+          )}
         </Suspense>
 
-        <OrbitControls
-          ref={controlsRef}
-          enableZoom={false}
-          enablePan={false}
-          enableDamping
-          dampingFactor={0.055}
-          rotateSpeed={0.75}
-          onStart={handleInteractionStart}
-          onEnd={handleInteractionEnd}
-        />
+        {interactive && (
+          <OrbitControls
+            ref={controlsRef}
+            enableZoom={false}
+            enablePan={false}
+            enableDamping
+            dampingFactor={0.055}
+            rotateSpeed={0.75}
+            onStart={handleInteractionStart}
+            onEnd={handleInteractionEnd}
+          />
+        )}
       </Canvas>
     </div>
   );
