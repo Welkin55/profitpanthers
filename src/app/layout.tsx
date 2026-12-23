@@ -1,39 +1,31 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Manrope } from "next/font/google";
 import SmoothScroll from "@/components/animations/SmoothScroll";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
+const manrope = Manrope({
   subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-jakarta",
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-jetbrains",
+  weight: ["300", "400", "500"],
+  variable: "--font-manrope",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://profitpanthers.com"),
-  title: "PROFIT PANTHERS — Digital Growth & Creative Agency",
+  title: "PROFIT PANTHERS — Digital Growth Agency",
   description:
-    "From performance marketing to social media and Shopify experiences, Profit Panthers helps ambitious businesses build stronger brands and grow smarter.",
+    "We combine performance marketing, social media and Shopify development to help businesses grow with purpose.",
   keywords: [
     "Profit Panthers",
     "Digital Growth Agency",
     "Performance Marketing",
     "Social Media Marketing",
     "Shopify Development",
-    "D2C Growth",
   ],
   openGraph: {
-    title: "PROFIT PANTHERS — We Turn Ambition Into Profitable Growth",
+    title: "PROFIT PANTHERS — Making Brands Move Forward",
     description:
-      "Performance marketing, social media strategy, and high-converting Shopify experiences built for ambitious brands.",
+      "We combine performance marketing, social media and Shopify development to help businesses grow with purpose.",
     url: "https://profitpanthers.com",
     siteName: "PROFIT PANTHERS",
     type: "website",
@@ -52,11 +44,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${jakarta.variable} ${jetbrains.variable}`}
-    >
-      <body className="bg-brand-white text-brand-navy antialiased selection:bg-brand-yellow selection:text-brand-navy">
+    <html lang="en" className={manrope.variable}>
+      <body className="bg-brand-white font-sans font-normal text-brand-body antialiased">
         <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>

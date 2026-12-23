@@ -1,36 +1,41 @@
-# PROFIT PANTHERS — Digital Growth & Creative Agency
+# PROFIT PANTHERS — Phase 1 Website
 
-Official website codebase for **PROFIT PANTHERS** ([profitpanthers.com](https://profitpanthers.com)), a digital growth and creative agency specializing in Performance Marketing, Social Media Marketing, and Shopify Development.
+Phase 1 of the official **PROFIT PANTHERS** website ([profitpanthers.com](https://profitpanthers.com)), focused exclusively on the **Navbar**, **Hero / Main Banner** (with an interactive custom-silhouette 3D brand logo), and **Footer**.
 
 ---
 
-## Tech Stack
+## Technology Stack
 
 - **Framework:** Next.js (App Router)
 - **Language:** TypeScript
 - **UI Library:** React
 - **Styling:** Tailwind CSS v4
 - **Motion & Smooth Scroll:** GSAP, GSAP ScrollTrigger, Lenis
-- **3D Visuals:** Three.js, React Three Fiber (`@react-three/fiber`), `@react-three/drei`
+- **3D Rendering:** Three.js, React Three Fiber (`@react-three/fiber`), `@react-three/drei`
 - **Icons:** Lucide React
 
 ---
 
-## Features
+## Installation & Commands
 
-- **Editorial Brand Identity:** Built around the official Profit Panthers palette (`#FFC20E`, `#071A2E`, `#F2D6AA`, `#151515`, `#FFFFFF`) and the official emblem at `/public/images/logo.png`.
-- **Interactive 3D Hero Emblem:** Lightweight, mouse-reactive 3D coin/growth visual in React Three Fiber with automatic fallback for `prefers-reduced-motion` and low-powered devices.
-- **Synchronized Smooth Scrolling:** Lenis smooth scroll synchronized with GSAP ScrollTrigger and `gsap.ticker`.
-- **Modular Homepage Sections:**
-  1. Sticky Responsive Navigation & Animated Mobile Drawer
-  2. Hero with Expressive Typography & 3D Emblem
-  3. 10-Brand Partner Roster Showcase (editable onboarding slots)
-  4. Editorial About Section
-  5. Interactive Services Split-Showcase
-  6. Why Profit Panthers Philosophy
-  7. Filterable Selected Work Showcase
-  8. Interactive 5-Stage Process (`Discover → Strategize → Create → Launch → Optimize`)
-  9. Final CTA & Footer
+```bash
+# Install dependencies
+npm install
+
+# Run development server
+npm run dev
+
+# Run ESLint
+npm run lint
+
+# Build for production
+npm run build
+
+# Start production server
+npm run start
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser after running `npm run dev`.
 
 ---
 
@@ -48,33 +53,18 @@ profitpanthers/
 │   │   └── page.tsx
 │   ├── components/
 │   │   ├── animations/
-│   │   │   ├── Reveal.tsx
 │   │   │   └── SmoothScroll.tsx
 │   │   ├── layout/
 │   │   │   ├── Footer.tsx
 │   │   │   └── Navbar.tsx
 │   │   ├── sections/
-│   │   │   ├── About.tsx
-│   │   │   ├── BrandShowcase.tsx
-│   │   │   ├── FinalCTA.tsx
-│   │   │   ├── Hero.tsx
-│   │   │   ├── Process.tsx
-│   │   │   ├── SelectedWork.tsx
-│   │   │   ├── Services.tsx
-│   │   │   └── WhyUs.tsx
+│   │   │   └── Hero.tsx
 │   │   └── three/
-│   │       └── HeroScene.tsx
-│   ├── data/
-│   │   ├── clients.ts
-│   │   ├── process.ts
-│   │   ├── projects.ts
-│   │   └── services.ts
+│   │       └── HeroLogo3D.tsx
 │   ├── hooks/
 │   │   └── useReducedMotion.ts
-│   ├── lib/
-│   │   └── gsap.ts
-│   └── types/
-│       └── index.ts
+│   └── lib/
+│       └── gsap.ts
 ├── eslint.config.mjs
 ├── next.config.ts
 ├── package.json
@@ -84,115 +74,23 @@ profitpanthers/
 
 ---
 
-## Prerequisites
+## Animation & 3D Implementation Overview
 
-- **Node.js:** v20.x or later (tested on Node v24.x)
-- **npm:** v10.x or later
-
----
-
-## Installation & Development
-
-```bash
-# Install dependencies
-npm install
-
-# Run development server
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+- **GSAP & Lenis (`src/components/animations/SmoothScroll.tsx`, `src/lib/gsap.ts`):** Lenis smooth scrolling is synchronized with GSAP ScrollTrigger via `gsap.ticker`. GSAP handles hero entrance reveals, sequential cycling capability statements, mobile drawer transitions, and footer ScrollTrigger reveals, with `gsap.context()` cleanup and `prefers-reduced-motion` support.
+- **Interactive 3D Logo (`src/components/three/HeroLogo3D.tsx`):** Loads `/public/images/logo.png`, keys out the uniform background, traces the outer silhouette contours using Moore-Neighbor boundary tracing, and builds a beveled `THREE.ExtrudeGeometry` mesh with UV-mapped front/back faces and metallic `#0B2845` extruded sides. Supports mouse drag, touch gestures, damping inertia, and automatic slow rotation via `OrbitControls`, lazy-loaded with `next/dynamic` and `Suspense`.
 
 ---
 
-## Production Build & Linting
+## Replacing Logo Assets
 
-```bash
-# Run ESLint
-npm run lint
-
-# Build for production
-npm run build
-
-# Start production server
-npm run start
-```
+To update the brand logo:
+1. Replace `public/images/logo.png` with the new asset (preserving a uniform background if using runtime silhouette extraction, or a transparent PNG).
+2. Restart `npm run dev` or rebuild (`npm run build`).
 
 ---
 
-## Environment Variables
+## GitHub & Vercel Deployment
 
-No environment variables are currently required for the static/client-facing homepage. If analytics, CMS, or form endpoints are added later, place them in `.env.local` (which is ignored by `.gitignore`) and document keys in `.env.example`.
-
----
-
-## Adding Client Logos, Projects, and Social Links
-
-### 1. Client Logos (`src/data/clients.ts`)
-Place approved client logos in `public/images/clients/` and update `CLIENT_SHOWCASE_SLOTS`:
-
-```ts
-{
-  id: "brand-01",
-  slotNumber: "01",
-  name: "Client Brand Name",
-  logoPath: "/images/clients/client-01.png",
-  category: "D2C & E-Commerce",
-  status: "active",
-}
-```
-
-### 2. Portfolio Projects (`src/data/projects.ts`)
-Place approved project imagery in `public/images/projects/` and update `SELECTED_PROJECTS`:
-
-```ts
-{
-  id: "engagement-01",
-  index: "01",
-  clientName: "Client Brand Name",
-  title: "Project Title",
-  category: "Full-Funnel Growth",
-  scope: ["Shopify Development", "Performance Marketing"],
-  summary: "Verified project summary.",
-  imagePath: "/images/projects/project-01.webp",
-  featured: true,
-  status: "published",
-}
-```
-
-### 3. Social Links (`src/data/process.ts`)
-Add verified social profile URLs to `SOCIAL_LINKS`:
-
-```ts
-export const SOCIAL_LINKS: SocialLink[] = [
-  { label: "Instagram", href: "https://instagram.com/..." },
-  { label: "LinkedIn", href: "https://linkedin.com/company/..." },
-];
-```
-
----
-
-## GitHub Workflow
-
-- Work exclusively on the `main` branch.
-- Remote origin: `https://github.com/Welkin55/profitpanthers.git`
-- Never commit `.env.local` or secrets.
-
----
-
-## Vercel Deployment & Custom Domain
-
-1. Sign in to [Vercel](https://vercel.com) and click **Add New → Project**.
-2. Import the `Welkin55/profitpanthers` GitHub repository.
-3. Keep the framework preset as **Next.js** (build command: `npm run build`, output: `.next`).
-4. Click **Deploy**.
-5. To attach the custom domain (`profitpanthers.com`):
-   - Go to **Project Settings → Domains** in Vercel.
-   - Add `profitpanthers.com` and `www.profitpanthers.com`.
-   - Configure the `A` / `CNAME` DNS records provided by Vercel at your domain registrar.
-
----
-
-## Contact
-
-Business Inquiries: [Marketing@profitpanthers.com](mailto:Marketing@profitpanthers.com)
+1. Work on the `main` branch (`https://github.com/Welkin55/profitpanthers.git`).
+2. Import the repository in [Vercel](https://vercel.com) using the **Next.js** framework preset (`npm run build`).
+3. Add `profitpanthers.com` and `www.profitpanthers.com` under **Project Settings → Domains** and configure DNS records at your registrar.

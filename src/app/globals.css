@@ -1,21 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-yellow: #FFC20E;
-  --color-brand-navy: #071A2E;
-  --color-brand-cream: #F2D6AA;
-  --color-brand-black: #151515;
   --color-brand-white: #FFFFFF;
+  --color-brand-navy: #0B2845;
+  --color-brand-yellow: #FFC20E;
+  --color-brand-grey: #F5F5F5;
+  --color-brand-body: #555555;
 
-  --font-display: var(--font-jakarta), system-ui, sans-serif;
-  --font-sans: var(--font-jakarta), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
 }
 
 @layer base {
   html {
     background-color: #FFFFFF;
-    color: #071A2E;
+    color: #0B2845;
     font-family: var(--font-sans);
     scroll-behavior: auto;
     -webkit-font-smoothing: antialiased;
@@ -24,34 +22,19 @@
 
   body {
     background-color: #FFFFFF;
-    color: #071A2E;
+    color: #555555;
     overflow-x: hidden;
   }
 
   ::selection {
     background-color: #FFC20E;
-    color: #071A2E;
+    color: #0B2845;
   }
 }
 
-/* Subtle architectural grid background utility for light surfaces */
-.bg-architectural-grid {
-  background-image:
-    linear-gradient(to right, rgba(7, 26, 46, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(7, 26, 46, 0.045) 1px, transparent 1px);
-  background-size: 72px 72px;
-}
-
-.bg-architectural-grid-dark {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 72px 72px;
-}
-
-/* Custom scrollbar */
+/* Subtle custom scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -59,12 +42,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(7, 26, 46, 0.25);
-  border-radius: 4px;
+  background: rgba(11, 40, 69, 0.2);
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #FFC20E;
+  background: #0B2845;
 }
 
 @media (prefers-reduced-motion: reduce) {
